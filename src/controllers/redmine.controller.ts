@@ -13,6 +13,7 @@ import { getRedisClient } from '../index.js';
 import { buildProjectTaskTree, createRequestPool, createTreeAbortController, fetchCollection, treeIssueCountParams, treeIssueParams, twoMonthsAgo, type TreeFilters } from '../utils/redmineTreeV2.js';
 import { expandProjectIds, InvalidProjectIds, parseProjectIds } from '../utils/projectIds.js';
 import { decodeSnapshot, encodeSnapshot, SAVE_SNAPSHOT_SCRIPT, serializeTaskSync, snapshotKey, synchronizeTasks } from '../utils/redmineTaskSync.js';
+import { extractTaskCustomFields } from '../utils/redmineTaskOptions.js';
 
 dotenv.config();
 
@@ -1106,27 +1107,8 @@ export const getNewTaskOptions = async (req: any, res: any) => {
       priorities: extractOptions('#issue_priority_id'),
       assignees: extractOptions('#issue_assigned_to_id'),
       doneRatios: extractOptions('#issue_done_ratio'),
-      customFields: {} // Nơi chứa Epic Type, WBS...
+      customFields: extractTaskCustomFields($)
     };
-
-    // 4. Tuyệt chiêu quét Custom Fields Động
-    // Redmine thường đặt id cho custom fields bắt đầu bằng "issue_custom_field_values_"
-    $('select[id^="issue_custom_field_values_"]').each((i, el) => {
-      const selectId = $(el).attr('id');
-
-      // Tìm nhãn (Label) mô tả cho cái Select này để biết nó là Epic Type hay WBS
-      let labelText = $(`label[for="${selectId}"]`).text().trim();
-
-      // Xóa dấu sao (*) bắt buộc nếu có
-      labelText = labelText.replace('*', '').trim();
-
-      if (labelText && selectId) {
-        result.customFields[labelText] = {
-          id: selectId.replace('issue_custom_field_values_', ''), // Trích xuất ra ID gốc của custom field
-          options: extractOptions(`#${selectId}`)
-        };
-      }
-    });
 
     res.json({
       success: true,
