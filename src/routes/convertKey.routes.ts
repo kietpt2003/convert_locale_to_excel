@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from "multer";
 
 import { verifyToken } from '../middleware/validation.js';
+import { exportLanguageKeys } from '../controllers/languageKeyExport.controller.js';
 import {
   compareTwoExcels,
   compareTwoJs,
@@ -29,6 +30,7 @@ const router = Router();
 
 router.use(verifyToken);
 
+router.post('/export-language-keys', exportLanguageKeys);
 router.get('/blob-token', getBlobToken);
 router.post('/upload', uploadJsToExcel);
 router.post('/upload-excel', uploadExcelToJs);

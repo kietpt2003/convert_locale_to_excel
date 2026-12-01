@@ -24,6 +24,8 @@ const PORT = 3001;
 
 dotenv.config();
 app.use(cors());
+// Language exports carry the complete loaded dictionary, often over 100 KB.
+app.use('/api/convert-key/export-language-keys', express.json({ limit: '4mb' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
