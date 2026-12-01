@@ -1,27 +1,14 @@
-export default function generateJsFile(data: Record<string, string>) {
+export function generateJsObject(data: Record<string, string>): string {
   const lines = Object.entries(data).map(([key, value]) => {
-    const hasSingleQuote = value.includes("'");
-    const hasDoubleQuote = value.includes('"');
-    const hasNewLine = value.includes("\n");
-
-    const shouldUseTemplate =
-      hasSingleQuote || hasDoubleQuote || hasNewLine;
-
-    if (shouldUseTemplate) {
-      const safeValue = value
-        .replace(/\\/g, "\\\\")   // escape backslash
-        .replace(/`/g, "\\`")     // escape backtick
-        .replace(/\$\{/g, "\\${"); // tránh template injection
-
-      return `  ${key}: \`${safeValue}\`,`;
-    } else {
-      const safeValue = value
-        .replace(/\\/g, "\\\\")   // vẫn nên escape
-        .replace(/'/g, "\\'");
-
-      return `  ${key}: '${safeValue}',`;
-    }
+    // Computed syntax preserves __proto__ as an own key instead of a prototype setter.
+    const property = key === '__proto__' ? '["__proto__"]'
+      : /^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key);
+    const literal = JSON.stringify(value).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    return `  ${property}: ${literal},`;
   });
+  return `{\n${lines.join('\n')}\n}`;
+}
 
-  return `export default {\n${lines.join("\n")}\n};\n`;
+export default function generateJsFile(data: Record<string, string>): string {
+  return `export default ${generateJsObject(data)};\n`;
 }

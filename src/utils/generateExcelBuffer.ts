@@ -1,8 +1,7 @@
 import ExcelJS from "exceljs";
 
-export default async function generateExcelBuffer(data: Record<string, string>) {
-  const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet("App");
+export function addTranslationWorksheet(workbook: ExcelJS.Workbook, data: Record<string, string>, name = 'App') {
+  const sheet = workbook.addWorksheet(name);
 
   const headers = ['Key', 'Propose Content'];
 
@@ -29,5 +28,11 @@ export default async function generateExcelBuffer(data: Record<string, string>) 
   sheet.getColumn(2).width = 50;
   sheet.getRow(1).height = 30;
 
+  return sheet;
+}
+
+export default async function generateExcelBuffer(data: Record<string, string>) {
+  const workbook = new ExcelJS.Workbook();
+  addTranslationWorksheet(workbook, data);
   return await workbook.xlsx.writeBuffer();
 }
