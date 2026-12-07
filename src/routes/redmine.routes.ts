@@ -61,6 +61,7 @@ router.get('/report/spent-time', redmineInterceptor, getSpentTimeReport);
 router.get('/report-filters', redmineInterceptor, getSpentTimeReportFilters);
 router.get('/report-filters/remote/:filter_name', redmineInterceptor, getRemoteFilterOptions);
 router.get('/generate-report', redmineInterceptor, generateSpentTimeReport);
+router.get('/drafts/options', redmineInterceptor, getNewTaskOptions);
 router.get('/drafts', getDrafts);
 router.post('/drafts', createDraft);
 router.delete('/drafts/:id', deleteDraft);

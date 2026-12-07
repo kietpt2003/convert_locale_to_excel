@@ -1072,7 +1072,9 @@ export const getNewTaskOptions = async (req: any, res: any) => {
     }
 
     // 1. Dựng URL có chứa đầy đủ param để Redmine render form chuẩn xác nhất
-    let targetUrl = `${account.redmineUrl}/projects/${project_id}/issues/new?`;
+    let targetUrl = project_id
+      ? `${account.redmineUrl}/projects/${project_id}/issues/new?`
+      : `${account.redmineUrl}/issues/new?`;
 
     // Gắn các query parameters nếu Frontend có truyền lên
     const params = new URLSearchParams();
