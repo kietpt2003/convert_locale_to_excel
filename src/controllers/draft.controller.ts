@@ -4,8 +4,19 @@ import { load } from 'cheerio';
 import { extractTaskCustomFields } from '../utils/redmineTaskOptions.js';
 
 import { WorkDraft } from '../models/WorkDraft.js';
+import { RedmineAccount } from '../models/RedmineAccount.js';
 import { AuthorizedUser } from '../models/AuthorizedUser.js';
 import { REDMINE_TASK_TRACKER_ID, WORK_DRAFT_STATUS } from '../constants/redmine.js';
+
+// Tracker IDs vary by Redmine instance; resolve the saved ID against its catalog.
+async function isSubTaskTracker(account: any, trackerId: unknown): Promise<boolean> {
+  if (!account?.redmineUrl || !account?.redmineApiKey) return false;
+  const response = await axios.get(`${account.redmineUrl}/trackers.json`, {
+    headers: { 'X-Redmine-API-Key': account.redmineApiKey },
+  });
+  const tracker = response.data.trackers?.find((item: any) => String(item.id) === String(trackerId));
+  return typeof tracker?.name === 'string' && tracker.name.toLowerCase().replace(/[\s_-]+/g, '') === 'subtask';
+}
 
 // 1. LẤY DANH SÁCH BẢN NHÁP (Chưa xử lý)
 export const getDrafts = async (req: any, res: Response) => {
@@ -36,13 +47,21 @@ export const createDraft = async (req: any, res: Response) => {
       return res.status(400).json({ success: false, message: "Please fill in the Subject, Hours, Date, Tracker and select activity." });
     }
 
-    if (typeof epicType !== 'string' || !epicType.trim()) {
+    if (epicType != null && typeof epicType !== 'string') {
       return res.status(422).json({ success: false, message: "Epic Type is required." });
     }
 
     const user = await AuthorizedUser.findOne({ email: req.user.email });
     if (!user) {
       return res.status(404).json({ message: "User not found." });
+    }
+
+    const savedEpicType = epicType?.trim() || '';
+    if (!savedEpicType) {
+      const account = await RedmineAccount.findOne({ userId: user._id });
+      if (!await isSubTaskTracker(account, trackerId)) {
+        return res.status(422).json({ success: false, message: "Epic Type is required." });
+      }
     }
 
     // Lưu vào Database
@@ -54,7 +73,7 @@ export const createDraft = async (req: any, res: Response) => {
       activityId: Number(activityId),
       comments: comments || "",
       trackerId: Number(trackerId),
-      epicType: epicType.trim(),
+      epicType: savedEpicType,
     });
     await newDraft.save();
 
@@ -93,20 +112,25 @@ export const executeDraftMatch = async (req: any, res: any) => {
       return res.status(404).json({ success: false, message: "Draft not found." });
     }
 
-    if (!draft.epicType?.trim()) {
-      return res.status(422).json({ success: false, message: "Epic Type is required. Please recreate this draft with an Epic Type." });
-    }
-
-    // Resolve the field ID and allowed values from the destination project/tracker.
     const effectiveTrackerId = draft.trackerId || trackerId || REDMINE_TASK_TRACKER_ID.TASK.key;
-    const formParams = new URLSearchParams({
-      'issue[tracker_id]': String(effectiveTrackerId),
-      'issue[parent_issue_id]': String(parentTaskId),
-    });
-    const form = await res.fetchRedmine(`${account.redmineUrl}/projects/${encodeURIComponent(String(projectId))}/issues/new?${formParams}`);
-    const epicField = extractTaskCustomFields(load(form.data))['Epic Type'];
-    if (!epicField || !epicField.options.some(option => option.id === draft.epicType)) {
-      return res.status(422).json({ success: false, message: "The draft Epic Type is unavailable for this project and tracker. Please recreate the draft with a valid Epic Type." });
+    const epicType = draft.epicType?.trim();
+    const customFields: Array<{ id: string; value: string }> = [];
+    if (!epicType) {
+      if (!await isSubTaskTracker(account, effectiveTrackerId)) {
+        return res.status(422).json({ success: false, message: "Epic Type is required. Please recreate this draft with an Epic Type." });
+      }
+    } else {
+      // Resolve the field ID and allowed values from the destination project/tracker.
+      const formParams = new URLSearchParams({
+        'issue[tracker_id]': String(effectiveTrackerId),
+        'issue[parent_issue_id]': String(parentTaskId),
+      });
+      const form = await res.fetchRedmine(`${account.redmineUrl}/projects/${encodeURIComponent(String(projectId))}/issues/new?${formParams}`);
+      const epicField = extractTaskCustomFields(load(form.data))['Epic Type'];
+      if (!epicField || !epicField.options.some(option => option.id === epicType)) {
+        return res.status(422).json({ success: false, message: "The draft Epic Type is unavailable for this project and tracker. Please recreate the draft with a valid Epic Type." });
+      }
+      customFields.push({ id: epicField.id, value: epicType });
     }
 
     // 2. GỌI API REDMINE: TẠO TASK CON
@@ -117,7 +141,7 @@ export const executeDraftMatch = async (req: any, res: any) => {
         parent_issue_id: parentTaskId,
         assigned_to_id: 'me', // Tự động gán cho chính mình
         tracker_id: effectiveTrackerId,
-        custom_fields: [{ id: epicField.id, value: draft.epicType }]
+        ...(customFields.length ? { custom_fields: customFields } : {})
       }
     };
 
