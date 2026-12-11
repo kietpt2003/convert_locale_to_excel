@@ -1,3 +1,5 @@
+import multer from 'multer';
+import { getIssueEditor, updateIssue, uploadIssueFile } from '../controllers/issue.controller.js';
 import { Router } from 'express';
 
 import { verifyToken } from '../middleware/validation.js';
@@ -32,6 +34,7 @@ import { checkPremiumAccess } from '../middleware/authPremium.js';
 import { getFavoriteProjects, addFavoriteProjects, updateFavoriteProjects } from '../controllers/projectFavorite.controller.js';
 
 const router = Router();
+const issueUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } }).single('file');
 
 router.use(verifyToken, checkPremiumAccess);
 
@@ -42,6 +45,9 @@ router.patch('/projects/favorites', updateFavoriteProjects);
 router.post('/logtime', logTime);
 router.get('/projects/:projectId/tasks', getTasks);
 router.post('/tasks', createTask);
+router.post('/tasks/uploads', redmineInterceptor, (req, res, next) => issueUpload(req, res, error => error ? res.status(422).json({ message: error.message }) : next()), uploadIssueFile);
+router.get('/tasks/:id/editor', redmineInterceptor, getIssueEditor);
+router.patch('/tasks/:id', redmineInterceptor, updateIssue);
 router.get('/priorities', getTaskPriorities);
 router.get('/activities', getTaskActivities);
 router.get('/statuses', getTaskStatuses);

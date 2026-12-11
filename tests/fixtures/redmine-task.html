@@ -1,0 +1,56 @@
+<form id="issue-form">
+<p><label for="issue_project_id">Project *</label>
+<select id="issue_project_id" name="issue[project_id]" required="required"><option value="35">Project 35</option><option value="165" selected>Project 165</option><option value="136">Project 136</option><option value="149">Project 149</option><option value="146">Project 146</option></select>
+</p>
+<p><label for="issue_tracker_id">Tracker *</label>
+<select id="issue_tracker_id" name="issue[tracker_id]" required="required"><option value="1">Bug</option><option value="4">User Story</option><option value="5" selected>Task</option><option value="6">Support</option><option value="7">Sub Task</option></select>
+</p>
+<p><label for="issue_subject">Subject *</label>
+<input id="issue_subject" name="issue[subject]" required="required" type="text" value="Example task">
+</p>
+<p><label for="issue_description">Description</label>
+<textarea id="issue_description" name="issue[description]"></textarea>
+</p>
+<p><label for="issue_status_id">Status *</label>
+<select id="issue_status_id" name="issue[status_id]" required="required"><option value="1" selected>New</option></select>
+</p>
+<p><label for="issue_priority_id">Priority *</label>
+<select id="issue_priority_id" name="issue[priority_id]" required="required"><option value="1">Low</option><option value="2" selected>Normal</option><option value="3">High</option><option value="4">Urgent</option><option value="5">Immediate</option></select>
+</p>
+<p><label for="issue_assigned_to_id">Assignee</label>
+<select id="issue_assigned_to_id" name="issue[assigned_to_id]"><option value="" selected></option><option value="28">Current user</option><option value="30">Team member 30</option><option value="25">Team member 25</option><option value="54">Team member 54</option><option value="58">Team member 58</option><option value="56">Team member 56</option><option value="62">Team member 62</option><option value="44">Team member 44</option><option value="32">Team member 32</option><option value="74">Team member 74</option><option value="7">Team member 7</option><option value="28">Current user</option><option value="31">Team member 31</option><option value="9">Team member 9</option><option value="10">Team member 10</option><option value="11">Team member 11</option><option value="34">Team member 34</option><option value="63">Team member 63</option><option value="47">Team member 47</option><option value="59">Team member 59</option><option value="33">Team member 33</option></select>
+</p>
+<p><label for="issue_parent_issue_id">Parent task</label>
+<input id="issue_parent_issue_id" name="issue[parent_issue_id]" type="text" value="19448">
+</p>
+<p><label for="issue_start_date">Start date</label>
+<input id="issue_start_date" name="issue[start_date]" type="date" value="2026-12-11">
+</p>
+<p><label for="issue_due_date">Due date</label>
+<input id="issue_due_date" name="issue[due_date]" type="date" value="">
+</p>
+<p><label for="issue_estimated_hours">Estimated time</label>
+<input id="issue_estimated_hours" name="issue[estimated_hours]" type="text" value="">
+</p>
+<p><label for="issue_done_ratio">% Done</label>
+<select id="issue_done_ratio" name="issue[done_ratio]"><option value="0" selected>0 %</option><option value="10">10 %</option><option value="20">20 %</option><option value="30">30 %</option><option value="40">40 %</option><option value="50">50 %</option><option value="60">60 %</option><option value="70">70 %</option><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option></select>
+</p>
+<p><label for="issue_custom_field_values_1">Epic Type *</label>
+<select id="issue_custom_field_values_1" name="issue[custom_field_values][1]" required="required"><option value="" selected>--- Please select ---</option><option value="PS">PS</option><option value="CS">CS</option><option value="Change Request">Change Request</option><option value="Maintenance">Maintenance</option><option value="Warranty">Warranty</option><option value="Product">Product</option><option value="GNA">GNA</option></select>
+</p>
+<p><label for="issue_custom_field_values_2">WBS</label>
+<select id="issue_custom_field_values_2" name="issue[custom_field_values][2]"><option value="" selected> </option><option value="Preparation">Preparation</option><option value="Blueprint">Blueprint</option><option value="UAT">UAT</option><option value="Golive">Golive</option></select>
+</p>
+<p><label for="issue_custom_field_values_3">Epic Name</label>
+<input id="issue_custom_field_values_3" name="issue[custom_field_values][3]" type="text" value="">
+</p>
+<p><label for=""></label>
+<input id="" name="issue[custom_field_values][15]" type="hidden" value="0">
+</p>
+<p><label for="issue_custom_field_values_15">Billable</label>
+<input id="issue_custom_field_values_15" name="issue[custom_field_values][15]" type="checkbox" value="1" checked>
+</p>
+<p><label for="issue_custom_field_values_16">Size</label>
+<select id="issue_custom_field_values_16" name="issue[custom_field_values][16]"><option value="" selected> </option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option></select>
+</p>
+<input type="file" name="attachments[dummy][file]"></form>
