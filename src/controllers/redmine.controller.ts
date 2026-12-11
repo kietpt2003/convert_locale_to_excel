@@ -13,6 +13,7 @@ import { getRedisClient } from '../index.js';
 import { buildProjectTaskTree, createRequestPool, createTreeAbortController, fetchCollection, treeIssueCountParams, treeIssueParams, twoMonthsAgo, type TreeFilters } from '../utils/redmineTreeV2.js';
 import { expandProjectIds, InvalidProjectIds, parseProjectIds } from '../utils/projectIds.js';
 import { decodeSnapshot, encodeSnapshot, SAVE_SNAPSHOT_SCRIPT, serializeTaskSync, snapshotKey, synchronizeTasks } from '../utils/redmineTaskSync.js';
+import { extractIssueForm, buildIssueAttributes } from '../utils/redmineIssueForm.js';
 import { extractTaskCustomFields } from '../utils/redmineTaskOptions.js';
 
 dotenv.config();
@@ -181,7 +182,7 @@ export const getTasks = async (req: any, res: Response) => {
 
 export const createTask = async (req: any, res: Response) => {
   try {
-    const { project_id, subject, parent_issue_id, assigned_to_id, tracker_id, custom_fields, done_ratio } = req.body;
+    const { project_id, subject } = req.body;
 
     if (!project_id || !subject) {
       return res.status(400).json({ message: "Project ID and Subject are required" });
@@ -192,20 +193,7 @@ export const createTask = async (req: any, res: Response) => {
       return res.status(401).json({ message: "Missing Redmine Configuration" });
     }
 
-    const issueData: any = {
-      issue: {
-        project_id: project_id,
-        subject: subject,
-        parent_issue_id: parent_issue_id || null,
-        assigned_to_id: assigned_to_id === "me" ? "me" : assigned_to_id,
-        tracker_id: tracker_id || REDMINE_TASK_TRACKER_ID.TASK.key,
-        done_ratio: done_ratio || 0,
-      }
-    };
-
-    if (custom_fields && Array.isArray(custom_fields)) {
-      issueData.issue.custom_fields = custom_fields;
-    }
+    const issueData = { issue: { tracker_id: REDMINE_TASK_TRACKER_ID.TASK.key, done_ratio: 0, ...buildIssueAttributes(req.body, true) } };
 
     const response = await axios.post(
       `${account.redmineUrl}/issues.json`,
@@ -1109,7 +1097,9 @@ export const getNewTaskOptions = async (req: any, res: any) => {
       priorities: extractOptions('#issue_priority_id'),
       assignees: extractOptions('#issue_assigned_to_id'),
       doneRatios: extractOptions('#issue_done_ratio'),
-      customFields: extractTaskCustomFields($)
+      customFields: extractTaskCustomFields($),
+      fields: extractIssueForm($),
+      canUpload: $('#issue-form input[type="file"]').length > 0,
     };
 
     res.json({
